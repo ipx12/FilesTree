@@ -88,7 +88,8 @@ export const searchDFS = (query: string): { path: string, node: FileNode }[] => 
 
     // Add children to stack
     if (current.node.type === 'folder' && current.node.children) {
-      for (const [childName, childNode] of Object.entries(current.node.children)) {
+      const entries = Object.entries(current.node.children).reverse();
+      for (const [childName, childNode] of entries) {
         stack.push({ 
           name: childName, 
           node: childNode, 

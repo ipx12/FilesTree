@@ -7,8 +7,11 @@ const FolderView: React.FC = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const pathParts = useMemo(() => {
-    const parts = decodeURIComponent(location.pathname).split('/').filter(Boolean);
-    return parts;
+    try {
+      return decodeURIComponent(location.pathname).split('/').filter(Boolean);
+    } catch (e) {
+      return [];
+    }
   }, [location.pathname]);
 
   const currentNode = useMemo(() => {
@@ -43,7 +46,7 @@ const FolderView: React.FC = () => {
 
   // Simple logic to pick random colored icons based on name
   const getFileIcon = (name: string) => {
-    const ext = name.split('.').pop()?.toLowerCase();
+    const ext = name.includes('.') ? name.split('.').pop()?.toLowerCase() : '';
     if (ext === 'ts' || ext === 'tsx' || ext === 'js' || ext === 'jsx') return <FileCode size={48} className="text-yellow-500 drop-shadow-md" />;
     if (ext === 'css') return <FileType2 size={48} className="text-blue-400 drop-shadow-md" />;
     if (ext === 'png' || ext === 'svg' || ext === 'jpg') return <FileImage size={48} className="text-green-500 drop-shadow-md" />;

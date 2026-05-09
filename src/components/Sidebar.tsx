@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import { Folder, FolderOpen, File, ChevronRight, ChevronDown, Monitor, Search } from 'lucide-react';
 import { getFileSystem, searchDFS, type FileNode } from '../utils/fileSystem';
@@ -72,13 +72,29 @@ const TreeItem: React.FC<{ name: string; node: FileNode; path: string; depth?: n
   );
 };
 
+function useDebounce<T>(value: T, delay: number): T {
+  const [debouncedValue, setDebouncedValue] = useState<T>(value);
+  useEffect(() => {
+    const handler = setTimeout(() => {
+      setDebouncedValue(value);
+    }, delay);
+    return () => {
+      clearTimeout(handler);
+    };
+  }, [value, delay]);
+  return debouncedValue;
+}
+
 const Sidebar: React.FC = () => {
-  const fileSystem = getFileSystem();
+  const fileSystem = useMemo(() => getFileSystem(), []);
   const [searchQuery, setSearchQuery] = useState('');
+  const debouncedSearchQuery = useDebounce(searchQuery, 300);
   const navigate = useNavigate();
 
   // Run DFS search only when user has typed something; otherwise keep results empty
-  const searchResults = searchQuery ? searchDFS(searchQuery) : [];
+  const searchResults = useMemo(() => {
+    return debouncedSearchQuery ? searchDFS(debouncedSearchQuery) : [];
+  }, [debouncedSearchQuery]);
 
   return (
     <aside className="w-72 h-full flex flex-col bg-background border-r border-border/10 pt-6 pb-4">
